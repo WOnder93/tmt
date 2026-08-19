@@ -717,9 +717,9 @@ class Command:
             otherwise the current working directory is used.
         :param shell: if set, the command would be executed in a shell.
         :param environment: if set, expose these environment variables
-            to the command. If not set, an empty environment is used,
-            resulting in command running with no environment variables
-            in its environment.
+            to the command. If not set, an empty environment is used.
+            Additnally, the current environment's 'PATH' variable is
+            always injected, unless a value is explicitly passed for it.
         :param dry: if set, the command would not be actually executed.
         :param join: if set, stdout and stderr of the command would be merged into
             a single output text.
@@ -780,6 +780,11 @@ class Command:
 
         # Prepare the environment: create an empty one if needed.
         actual_environment = environment if environment is not None else Environment()
+        # Always forward PATH unless explicitly overriden - otherwise
+        # things may fail horribly on systems where PATH is crucial to
+        # find binaries (such as NixOS).
+        if 'PATH' not in actual_environment:
+            actual_environment['PATH'] = os.environ['PATH']
 
         logger.debug('environment', actual_environment, level=3)
 
